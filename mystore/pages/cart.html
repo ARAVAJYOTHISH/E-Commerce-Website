@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Cart</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f1f3f6;
+            margin: 0;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1100px;
+            margin: auto;
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+        }
+
+        .cart-box {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .cart-item {
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #ddd;
+            padding: 15px 0;
+        }
+
+        .cart-item img {
+            width: 100px;
+            border-radius: 8px;
+        }
+
+        .details {
+            flex: 1;
+            margin-left: 20px;
+        }
+
+        .qty {
+            margin-top: 10px;
+        }
+
+        .qty a {
+            padding: 5px 10px;
+            background: #ddd;
+            text-decoration: none;
+            margin: 0 5px;
+            color: black;
+        }
+
+        .total {
+            text-align: right;
+        }
+
+        .remove {
+            color: red;
+            text-decoration: none;
+        }
+
+        .summary {
+            background: #fff;
+            padding: 20px;
+            border-radius: 10px;
+        }
+
+        .checkout-btn {
+            width: 100%;
+            padding: 12px;
+            background: orange;
+            color: white;
+            border: none;
+            margin-top: 15px;
+            cursor: pointer;
+        }
+
+        @media(max-width:768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Cart Items -->
+    <div class="cart-box">
+        <h2>Your Cart</h2>
+
+        {% for p in products %}
+        <div class="cart-item">
+
+            <!-- Image -->
+            <img src="{{ p.image.url }}" alt="product">
+
+            <!-- Details -->
+            <div class="details">
+                <h3>{{ p.name }}</h3>
+                <p>Price: ₹{{ p.price }}</p>
+
+                <!-- Quantity -->
+                <div class="qty">
+                    <a href="{% url 'decrement' p.id %}">-</a>
+                    <strong>{{ p.qty }}</strong>
+                    <a href="{% url 'increment' p.id %}">+</a>
+                </div>
+            </div>
+
+            <!-- Total -->
+            <div class="total">
+                <p>₹{{ p.total }}</p>
+                <a href="{% url 'remove' p.id %}" class="remove">Remove</a>
+            </div>
+
+        </div>
+        {% empty %}
+            <p>Your cart is empty 🛒</p>
+        {% endfor %}
+
+    </div>
+
+    <!-- Summary -->
+    <div class="summary">
+        <h2>Order Summary</h2>
+        <p>Subtotal: ₹{{ total }}</p>
+        <p>Delivery: ₹50</p>
+        <h3>Total: ₹{{ total|add:50 }}</h3>
+
+        <form action="{% url 'checkout' %}" method="post">
+            {% csrf_token %}
+            <button class="checkout-btn">Checkout</button>
+        </form>
+    </div>
+
+</div>
+
+</body>
+</html>
